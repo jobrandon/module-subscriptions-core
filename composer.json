@@ -1,0 +1,26 @@
+{
+    "name": "lokilabs/module-subscriptions-core",
+    "description": "Reusable subscription engine for Magento 2. Ships service contracts, DTOs, and (in later releases) the renewal pipeline so any Magento storefront can implement subscriptions. UrbanBrew-specific behaviour lives in a separate glue module that depends on this one.",
+    "type": "magento2-module",
+    "version": "0.1.0",
+    "require": {
+        "php": "^8.2 || ^8.3 || ^8.4",
+        "magento/framework": "*"
+    },
+    "license": [
+        "Proprietary"
+    ],
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "LokiLabs\\SubscriptionCore\\": ""
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LokiLabs\\SubscriptionCore\\Test\\": "Test/"
+        }
+    }
+}
