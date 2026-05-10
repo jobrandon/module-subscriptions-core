@@ -1,0 +1,172 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="podpac_subscription" resource="default" engine="innodb" comment="PodPac Subscription">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="subscription_id" unsigned="true" nullable="false" identity="false" comment="Legacy Subscription ID"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" identity="false" comment="Customer ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" identity="false" default="0" comment="Store ID"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="32" default="UNKNOWN" comment="Status"/>
+        <column xsi:type="varchar" name="previous_status" nullable="true" length="32" comment="Previous Status"/>
+        <column xsi:type="varchar" name="frequency" nullable="false" length="32" default="UNKNOWN" comment="Frequency"/>
+        <column xsi:type="varchar" name="name" nullable="true" length="255" comment="Name"/>
+        <column xsi:type="varchar" name="payment_key" nullable="true" length="64" comment="Vault Payment Token Entity ID"/>
+        <column xsi:type="timestamp" name="start_date" nullable="true" on_update="false" comment="Start Date"/>
+        <column xsi:type="timestamp" name="last_run" nullable="true" on_update="false" comment="Last Run"/>
+        <column xsi:type="timestamp" name="next_run" nullable="true" on_update="false" comment="Next Run"/>
+        <column xsi:type="int" name="num_runs" unsigned="true" nullable="false" identity="false" default="0" comment="Number of Runs"/>
+        <column xsi:type="varchar" name="shipping_method" nullable="true" length="128" comment="Shipping Method"/>
+        <column xsi:type="varchar" name="coupon_code" nullable="true" length="255" comment="Coupon Code"/>
+        <column xsi:type="varchar" name="store_credit_mode" nullable="false" length="32" default="NONE" comment="Store Credit Mode"/>
+        <column xsi:type="decimal" name="store_credit_amount_allowed" scale="4" precision="20" unsigned="false" nullable="true" comment="Allowed Store Credit Amount"/>
+        <column xsi:type="decimal" name="grand_total" scale="4" precision="20" unsigned="false" nullable="false" default="0" comment="Grand Total"/>
+        <column xsi:type="decimal" name="subtotal_incl_tax" scale="4" precision="20" unsigned="false" nullable="false" default="0" comment="Subtotal Including Tax"/>
+        <column xsi:type="decimal" name="original_total" scale="4" precision="20" unsigned="false" nullable="false" default="0" comment="Original Total"/>
+        <column xsi:type="decimal" name="discount_amount" scale="4" precision="20" unsigned="false" nullable="false" default="0" comment="Discount Amount"/>
+        <column xsi:type="decimal" name="tax_amount" scale="4" precision="20" unsigned="false" nullable="false" default="0" comment="Tax Amount"/>
+        <column xsi:type="varchar" name="currency_code" nullable="false" length="3" default="NZD" comment="Currency Code"/>
+        <column xsi:type="varchar" name="customer_email_hash" nullable="true" length="64" comment="Customer Email Hash"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" on_update="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" on_update="true" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="PODPAC_SUBSCRIPTION_SUBSCRIPTION_ID">
+            <column name="subscription_id"/>
+        </constraint>
+        <index referenceId="PODPAC_SUBSCRIPTION_CUSTOMER_STORE" indexType="btree">
+            <column name="customer_id"/>
+            <column name="store_id"/>
+        </index>
+        <index referenceId="PODPAC_SUBSCRIPTION_STATUS_NEXT_RUN" indexType="btree">
+            <column name="status"/>
+            <column name="next_run"/>
+        </index>
+    </table>
+    <table name="podpac_subscription_item" resource="default" engine="innodb" comment="PodPac Subscription Item">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="subscription_id" unsigned="true" nullable="false" identity="false" comment="Subscription Entity ID"/>
+        <column xsi:type="int" name="legacy_item_id" unsigned="true" nullable="true" identity="false" comment="Legacy Item ID"/>
+        <column xsi:type="varchar" name="sku" nullable="false" length="255" comment="SKU"/>
+        <column xsi:type="decimal" name="quantity" scale="4" precision="12" unsigned="false" nullable="false" default="0" comment="Quantity"/>
+        <column xsi:type="boolean" name="is_treat" nullable="false" default="0" comment="Is Treat"/>
+        <column xsi:type="boolean" name="is_recurring" nullable="false" default="1" comment="Is Recurring"/>
+        <column xsi:type="text" name="bundle_options" nullable="true" comment="Normalised Bundle Options JSON"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" on_update="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" on_update="true" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="PODPAC_SUB_ITEM_SUB_ID_PODPAC_SUB_ENTITY_ID" table="podpac_subscription_item" column="subscription_id" referenceTable="podpac_subscription" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="PODPAC_SUB_ITEM_SUB_ID_RECURRING" indexType="btree">
+            <column name="subscription_id"/>
+            <column name="is_recurring"/>
+        </index>
+        <index referenceId="PODPAC_SUB_ITEM_SKU" indexType="btree">
+            <column name="sku"/>
+        </index>
+    </table>
+    <table name="podpac_subscription_address" resource="default" engine="innodb" comment="PodPac Subscription Address">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="subscription_id" unsigned="true" nullable="false" identity="false" comment="Subscription Entity ID"/>
+        <column xsi:type="int" name="legacy_address_id" unsigned="true" nullable="true" identity="false" comment="Legacy Address ID"/>
+        <column xsi:type="int" name="customer_address_id" unsigned="true" nullable="true" identity="false" comment="Customer Address ID"/>
+        <column xsi:type="varchar" name="address_type" nullable="false" length="16" comment="Address Type"/>
+        <column xsi:type="varchar" name="firstname" nullable="true" length="255" comment="Firstname"/>
+        <column xsi:type="varchar" name="lastname" nullable="true" length="255" comment="Lastname"/>
+        <column xsi:type="text" name="street" nullable="true" comment="Street JSON"/>
+        <column xsi:type="varchar" name="city" nullable="true" length="255" comment="City"/>
+        <column xsi:type="varchar" name="region" nullable="true" length="255" comment="Region"/>
+        <column xsi:type="varchar" name="region_id" nullable="true" length="32" comment="Region ID"/>
+        <column xsi:type="varchar" name="postcode" nullable="true" length="32" comment="Postcode"/>
+        <column xsi:type="varchar" name="country_code" nullable="true" length="2" comment="Country Code"/>
+        <column xsi:type="varchar" name="telephone" nullable="true" length="64" comment="Telephone"/>
+        <column xsi:type="varchar" name="company" nullable="true" length="255" comment="Company"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" on_update="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="PODPAC_SUB_ADDRESS_SUB_ID_PODPAC_SUB_ENTITY_ID" table="podpac_subscription_address" column="subscription_id" referenceTable="podpac_subscription" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="PODPAC_SUB_ADDRESS_SUB_ID_TYPE" indexType="btree">
+            <column name="subscription_id"/>
+            <column name="address_type"/>
+        </index>
+    </table>
+    <table name="podpac_subscription_payment" resource="default" engine="innodb" comment="PodPac Subscription Payment">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="subscription_id" unsigned="true" nullable="false" identity="false" comment="Subscription Entity ID"/>
+        <column xsi:type="int" name="payment_token_id" unsigned="true" nullable="true" identity="false" comment="Payment Token ID"/>
+        <column xsi:type="boolean" name="is_active" nullable="false" default="1" comment="Is Active"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" on_update="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="PODPAC_SUB_PAYMENT_SUB_ID_PODPAC_SUB_ENTITY_ID" table="podpac_subscription_payment" column="subscription_id" referenceTable="podpac_subscription" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="PODPAC_SUB_PAYMENT_SUB_ID_ACTIVE" indexType="btree">
+            <column name="subscription_id"/>
+            <column name="is_active"/>
+        </index>
+    </table>
+    <table name="podpac_subscription_history" resource="default" engine="innodb" comment="PodPac Subscription History">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="subscription_id" unsigned="true" nullable="false" identity="false" comment="Subscription Entity ID"/>
+        <column xsi:type="int" name="legacy_history_id" unsigned="true" nullable="true" identity="false" comment="Legacy History ID"/>
+        <column xsi:type="varchar" name="subscription_status" nullable="false" length="32" default="UNKNOWN" comment="Subscription Status"/>
+        <column xsi:type="varchar" name="event_type" nullable="true" length="64" comment="Event Type"/>
+        <column xsi:type="varchar" name="order_increment_id" nullable="true" length="64" comment="Order Increment ID"/>
+        <column xsi:type="text" name="comment" nullable="true" comment="Comment"/>
+        <column xsi:type="text" name="payload" nullable="true" comment="Payload JSON"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" on_update="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="PODPAC_SUB_HISTORY_SUB_ID_PODPAC_SUB_ENTITY_ID" table="podpac_subscription_history" column="subscription_id" referenceTable="podpac_subscription" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="PODPAC_SUB_HISTORY_SUB_ID_CREATED_AT" indexType="btree">
+            <column name="subscription_id"/>
+            <column name="created_at"/>
+        </index>
+    </table>
+    <table name="podpac_subscription_renewal_attempt" resource="default" engine="innodb" comment="PodPac Subscription Renewal Attempt">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="subscription_id" unsigned="true" nullable="false" identity="false" comment="Subscription Entity ID"/>
+        <column xsi:type="varchar" name="idempotency_key" nullable="false" length="64" comment="Idempotency Key"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="32" default="STARTED" comment="Status"/>
+        <column xsi:type="varchar" name="trigger_source" nullable="false" length="32" default="SCHEDULED" comment="Trigger Source"/>
+        <column xsi:type="int" name="retry_count" unsigned="true" nullable="false" identity="false" default="0" comment="Retry Count"/>
+        <column xsi:type="timestamp" name="scheduled_at" nullable="true" on_update="false" comment="Scheduled At"/>
+        <column xsi:type="timestamp" name="started_at" nullable="true" on_update="false" comment="Started At"/>
+        <column xsi:type="timestamp" name="finished_at" nullable="true" on_update="false" comment="Finished At"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="true" identity="false" comment="Order ID"/>
+        <column xsi:type="varchar" name="order_increment_id" nullable="true" length="64" comment="Order Increment ID"/>
+        <column xsi:type="varchar" name="payment_transaction_id" nullable="true" length="255" comment="Payment Transaction ID"/>
+        <column xsi:type="varchar" name="failure_code" nullable="true" length="128" comment="Failure Code"/>
+        <column xsi:type="text" name="failure_message" nullable="true" comment="Failure Message"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" on_update="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" on_update="true" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="PODPAC_SUB_ATTEMPT_SUB_ID_PODPAC_SUB_ENTITY_ID" table="podpac_subscription_renewal_attempt" column="subscription_id" referenceTable="podpac_subscription" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="PODPAC_SUB_ATTEMPT_IDEMPOTENCY_KEY">
+            <column name="idempotency_key"/>
+        </constraint>
+        <index referenceId="PODPAC_SUB_ATTEMPT_SUB_ID_STARTED_AT" indexType="btree">
+            <column name="subscription_id"/>
+            <column name="started_at"/>
+        </index>
+    </table>
+    <table name="podpac_subscription_event_log" resource="default" engine="innodb" comment="PodPac Subscription Event Log">
+        <column xsi:type="bigint" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="subscription_id" unsigned="true" nullable="true" identity="false" comment="Subscription Entity ID"/>
+        <column xsi:type="varchar" name="level" nullable="false" length="16" comment="Level"/>
+        <column xsi:type="varchar" name="message" nullable="false" length="255" comment="Message"/>
+        <column xsi:type="text" name="context_json" nullable="true" comment="Context JSON"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" on_update="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <index referenceId="PODPAC_SUB_EVENT_LOG_SUB_ID_CREATED_AT" indexType="btree">
+            <column name="subscription_id"/>
+            <column name="created_at"/>
+        </index>
+    </table>
+</schema>
