@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Communication/etc/communication.xsd">
+    <topic name="podpac.subscription.renewal" request="int">
+        <handler name="podpac_subscription_renewal_consumer" type="LokiLabs\SubscriptionCore\Model\Queue\RenewalConsumer" method="process"/>
+    </topic>
+</config>
