@@ -1,5 +1,11 @@
 <?xml version="1.0"?>
 <schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="sales_order" resource="sales" comment="Sales Flat Order">
+        <column xsi:type="int" name="subscription_entity_id" unsigned="true" nullable="true" identity="false" comment="Subscription Entity ID"/>
+        <index referenceId="SALES_ORDER_SUBSCRIPTION_ENTITY_ID" indexType="btree">
+            <column name="subscription_entity_id"/>
+        </index>
+    </table>
     <table name="podpac_subscription" resource="default" engine="innodb" comment="PodPac Subscription">
         <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
         <column xsi:type="int" name="subscription_id" unsigned="true" nullable="false" identity="false" comment="Legacy Subscription ID"/>
